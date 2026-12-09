@@ -1,0 +1,25 @@
+{
+  "business": "Nick Web Solutions",
+  "phone": "0740263610",
+  "whatsapp": "254740263610",
+  "location": "Nyahururu, Laikipia, Kenya",
+  "packages": [
+    { "name": "Starter", "price": 5000, "time": "1 Day", "for": "Salons, Boutiques, Small Shops" },
+    { "name": "Business", "price": 12000, "time": "2-3 Days", "for": "Supermarkets, Agrovet, Phone Shops" },
+    { "name": "Premium", "price": 25000, "time": "4-5 Days", "for": "Schools, Hotels, Churches" }
+  ],
+  "testimonials": [
+    {
+      "t": "\"Nick made our boutique website in 2 days. Now customers order on 【entity-WhatsApp¦canonical_name=WhatsApp】 every day. Best KES 12,000 I ever spent!\"",
+      "n": "— Mary, Boutique Owner, Nyahururu Town"
+    },
+    {
+      "t": "\"My Agrovet now has an online shop. Farmers order and pay with M-Pesa. I get orders even when shop is closed.\"",
+      "n": "— Kamau, Agrovet Owner, Mwariki"
+    },
+    {
+      "t": "\"Professional, fast, and cheap. He explained everything on WhatsApp. I recommend Nick Web Solutions to everyone.\"",
+      "n": "— Pastor John, Church, Nyahururu"
+    }
+  ]
+}
