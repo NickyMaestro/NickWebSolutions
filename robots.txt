@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nickwebsolutions.co.ke/sitemap.xml
