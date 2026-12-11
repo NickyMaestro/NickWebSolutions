@@ -1,97 +1,75 @@
-// NICK WEB SOLUTIONS - script.js - All logic here
-let selectedPkg = 12000;
-let selectedPkgName = "Business Package";
-let testimonials = [];
-let testiIndex = 0;
+// Nick Web Solutions - script.js
+(function () {
+  'use strict';
 
-// Load testimonials from data.json (4th language)
-fetch('data.json')
-  .then(res => res.json())
-  .then(data => {
-    testimonials = data.testimonials;
-    if(testimonials.length > 0) showTesti(0);
-  })
-  .catch(() => {
-    // Fallback if data.json fails
-    testimonials = [
-      {t:'"Nick made our boutique website in 2 days. Now customers order on WhatsApp every day. Best KES 12,000 I ever spent!"', n:'— Mary, Boutique Owner, Nyahururu Town'},
-      {t:'"My Agrovet now has an online shop. Farmers order and pay with M-Pesa."', n:'— Kamau, Agrovet Owner, Mwariki'},
-      {t:'"Professional, fast, and cheap. He explained everything on WhatsApp."', n:'— Pastor John, Church, Nyahururu'}
-    ];
-    showTesti(0);
-  });
+  var WA = 'https://wa.me/254740263610?text=';
+  var fmt = function (n) { return 'KES ' + n.toLocaleString('en-KE'); };
+  var $ = function (id) { return document.getElementById(id); };
 
-function toggleMenu(){
-  document.getElementById('mobileMenu').classList.toggle('show');
-}
-
-function selectPackage(name, price, el){
-  selectedPkg = price;
-  selectedPkgName = name.charAt(0).toUpperCase() + name.slice(1) + " Package";
-  document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
-  document.getElementById('pkg').value = price;
-  calc();
-  document.getElementById('calculator').scrollIntoView({behavior:'smooth'});
-}
-
-function calc(){
-  let base = parseInt(document.getElementById('pkg').value);
-  let pkgName = document.getElementById('pkg').options[document.getElementById('pkg').selectedIndex].text.split(' - ')[0];
-  selectedPkgName = pkgName + " Package";
-  let extras = 0;
-  let extrasList = [];
-  document.querySelectorAll('input[type=checkbox]:checked').forEach(cb => {
-    extras += parseInt(cb.value);
-    extrasList.push(cb.dataset.name);
-  });
-  let total = base + extras;
-  document.getElementById('total').innerText = "KES " + total.toLocaleString();
-  document.getElementById('deposit').innerText = "Deposit: KES " + Math.round(total/2).toLocaleString();
-  let sum = "You get: " + selectedPkgName;
-  if(extrasList.length) sum += " + " + extrasList.join(", ");
-  sum += ". Ready in " + (base===5000?"1 day":base===12000?"2-3 days":"4-5 days") + ".";
-  document.getElementById('summary').innerText = sum;
-  return total;
-}
-
-function orderWhatsApp(){
-  let total = calc();
-  let msg = "Hi Nick Web Solutions! I want to order: " + document.getElementById('summary').innerText + " Total is KES " + total.toLocaleString() + " (Deposit KES " + Math.round(total/2).toLocaleString() + "). Please start my project.";
-  window.open("https://wa.me/254740263610?text=" + encodeURIComponent(msg), "_blank");
-}
-
-function sendForm(){
-  let name = document.getElementById('bizName').value.trim();
-  let type = document.getElementById('bizType').value;
-  let msg = document.getElementById('bizMsg').value.trim();
-  if(!name){ alert("Please enter your Business Name"); return; }
-  if(!type){ alert("Please choose what you sell"); return; }
-  let text = "Hi Nick! My business is " + name + " (" + type + "). " + (msg || "I want a website.") + " What is the price?";
-  window.open("https://wa.me/254740263610?text=" + encodeURIComponent(text), "_blank");
-}
-
-function showTesti(i){
-  if(!testimonials.length) return;
-  testiIndex = i;
-  document.getElementById('testiText').innerText = testimonials[i].t;
-  document.getElementById('testiName').innerText = testimonials[i].n;
-  document.querySelectorAll('.dot').forEach((d,idx) => d.classList.toggle('active', idx===i));
-}
-
-setInterval(() => {
-  if(testimonials.length) showTesti((testiIndex+1) % testimonials.length);
-}, 5000);
-
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('show'); });
-});
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-window.addEventListener('load', () => {
-  let h = location.hash.replace('#','');
-  if(['packages','calculator','work','faq','contact'].includes(h)){
-    document.getElementById(h).scrollIntoView({behavior:'smooth'});
+  // Mobile menu
+  var menuBtn = $('menuBtn');
+  var menu = $('mobileMenu');
+  function setMenu(open) {
+    menu.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   }
-});
-calc();
+  menuBtn.addEventListener('click', function () { setMenu(menu.hidden); });
+  menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') setMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+  window.matchMedia('(min-width: 860px)').addEventListener('change', function () { setMenu(false); });
+
+  // Price calculator
+  var form = $('calcForm');
+  function selectedPackage() { return form.querySelector('input[name="pkg"]:checked'); }
+  function selectedExtras() { return Array.prototype.slice.call(form.querySelectorAll('input[type="checkbox"]:checked')); }
+
+  function calc() {
+    var pkg = selectedPackage();
+    var extras = selectedExtras();
+    var total = parseInt(pkg.value, 10);
+    extras.forEach(function (x) { total += parseInt(x.value, 10); });
+    var deposit = Math.round(total / 2);
+    var text = 'You get: ' + pkg.dataset.name;
+    if (extras.length) text += ' + ' + extras.map(function (x) { return x.dataset.name; }).join(', ');
+    text += '. Ready in ' + pkg.dataset.time + '.';
+    $('total').textContent = fmt(total);
+    $('deposit').textContent = fmt(deposit);
+    $('summary').textContent = text;
+    return { total: total, deposit: deposit, text: text, name: pkg.dataset.name };
+  }
+  form.addEventListener('change', calc);
+
+  // "Choose" buttons in the package cards
+  document.querySelectorAll('[data-pick]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var radio = form.querySelector('input[name="pkg"][value="' + btn.dataset.pick + '"]');
+      if (radio) { radio.checked = true; calc(); }
+      $('calculator').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  $('orderBtn').addEventListener('click', function () {
+    var c = calc();
+    var msg = 'Hi Nick Web Solutions! I want to order: ' + c.text +
+      ' Total is ' + fmt(c.total) + ' (deposit ' + fmt(c.deposit) + '). Please start my project.';
+    window.open(WA + encodeURIComponent(msg), '_blank', 'noopener');
+  });
+
+  // Contact form -> WhatsApp
+  var contact = $('contactForm');
+  var err = $('formError');
+  contact.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('bizName').value.trim();
+    var type = $('bizType').value;
+    var note = $('bizMsg').value.trim();
+    err.hidden = true;
+    if (!name) { err.textContent = 'Enter your business name.'; err.hidden = false; $('bizName').focus(); return; }
+    if (!type) { err.textContent = 'Choose what you sell.'; err.hidden = false; $('bizType').focus(); return; }
+    var text = 'Hi Nick! My business is ' + name + ' (' + type + '). ' + (note || 'I want a website.') + ' What is the price?';
+    window.open(WA + encodeURIComponent(text), '_blank', 'noopener');
+  });
+
+  calc();
+})();
